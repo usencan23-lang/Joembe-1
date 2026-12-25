@@ -1,0 +1,556 @@
+{
+  "entities": {
+    "Store": {
+      "title": "Store",
+      "description": "Profil publik akun toko penjual di marketplace JOEMBE (ID dokumen = UID pemilik toko).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID Firebase Auth pemilik toko (sama dengan storeId, immutable)."
+        },
+        "storeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Nama toko yang tampil di etalase publik."
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9\\-]+$",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Slug nama toko yang mudah dibaca."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Deskripsi singkat toko."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Lokasi atau wilayah layanan toko (mis. Muara Bengkal)."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "pattern": "^[0-9+\\-\\s]{8,20}$",
+          "maxLength": 20,
+          "description": "Nomor WhatsApp resmi toko."
+        },
+        "bankAccountInfo": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Informasi rekening transfer manual toko."
+        },
+        "freeShippingThreshold": {
+          "type": "integer",
+          "description": "Minimal belanja gratis ongkos kirim dalam Rupiah (0-100000000)."
+        },
+        "defaultShippingFee": {
+          "type": "integer",
+          "description": "Tarif ongkos kirim standar dalam Rupiah (0-1000000)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Status buka/tutup toko di etalase publik."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pendaftaran toko dari server."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan profil toko dari server."
+        }
+      },
+      "required": [
+        "ownerId",
+        "storeName",
+        "slug",
+        "tagline",
+        "location",
+        "whatsappNumber",
+        "bankAccountInfo",
+        "freeShippingThreshold",
+        "defaultShippingFee",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Produk yang dijual di katalog toko online JOEMBE (Jualen Online Etam Muara Bengkal). Mendukung kepemilikan per akun toko (field storeId, storeName, ownerId opsional hanya untuk data lama admin).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama produk yang ditampilkan kepada pembeli."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Kategori produk (fleksibel untuk katalog kurasi maupun POS seperti KasirToko)."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200,
+          "description": "Deskripsi lengkap produk."
+        },
+        "material": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Material atau asal pengerjaan produk."
+        },
+        "price": {
+          "type": "integer",
+          "description": "Harga satuan dalam Rupiah (IDR), >= 0 dan <= 100000000."
+        },
+        "stock": {
+          "type": "integer",
+          "description": "Jumlah stok tersedia, >= 0 dan <= 100000."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "URL gambar produk lokal atau path aset terkelola (kosong jika memakai ilustrasi SVG)."
+        },
+        "variants": {
+          "type": "array",
+          "description": "Daftar varian produk (maksimal 10 item)."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Apakah produk disorot di bagian unggulan."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Status ketersediaan tampil di etalase."
+        },
+        "storeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "ID akun toko pemilik produk ('joembe-utama' untuk katalog bawaan admin, atau UID pemilik toko)."
+        },
+        "storeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Nama toko penjual saat produk disimpan."
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID pemilik produk (immutable)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan dokumen dari server."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir dari server."
+        }
+      },
+      "required": ["name", "category", "description", "material", "price", "stock", "imageUrl", "variants", "featured", "active", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Data pesanan pembeli yang berisi informasi pengiriman (PII terbatas untuk pembeli, pemilik toko tujuan, dan admin).",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "pattern": "^KRS-[A-Z0-9]{6,10}$",
+          "maxLength": 16,
+          "description": "Kode unik pesanan yang ramah dibaca."
+        },
+        "buyerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID Firebase Auth milik pembeli."
+        },
+        "buyerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Email terverifikasi milik pembeli."
+        },
+        "storeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "ID toko penerima pesanan ('joembe-utama' atau UID pemilik toko)."
+        },
+        "storeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Nama toko penerima pesanan."
+        },
+        "sellerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID penjual penerima pesanan ('admin' untuk toko utama JOEMBE)."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nama lengkap penerima."
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^[0-9+\\-\\s]{8,20}$",
+          "maxLength": 20,
+          "description": "Nomor telepon atau WhatsApp penerima."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Alamat lengkap pengiriman."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Kota atau kabupaten tujuan."
+        },
+        "postalCode": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$",
+          "maxLength": 5,
+          "description": "Kode pos 5 digit."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD", "Transfer Bank"],
+          "description": "Metode pembayaran pilihan pembeli."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Catatan tambahan pengiriman."
+        },
+        "subtotal": {
+          "type": "integer",
+          "description": "Subtotal barang dalam Rupiah."
+        },
+        "shippingFee": {
+          "type": "integer",
+          "description": "Biaya ongkos kirim dalam Rupiah."
+        },
+        "total": {
+          "type": "integer",
+          "description": "Total tagihan (subtotal + ongkos kirim) dalam Rupiah."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Jumlah total unit barang pada pesanan."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Menunggu Konfirmasi", "Diproses", "Dikirim", "Selesai", "Dibatalkan"],
+          "description": "Status alur pesanan."
+        },
+        "trackingNumber": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Nomor resi pengiriman dari penjual/admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pesanan dibuat dari server."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu status diperbarui dari server."
+        }
+      },
+      "required": [
+        "orderNumber",
+        "buyerId",
+        "buyerEmail",
+        "customerName",
+        "phone",
+        "address",
+        "city",
+        "postalCode",
+        "paymentMethod",
+        "notes",
+        "subtotal",
+        "shippingFee",
+        "total",
+        "itemCount",
+        "status",
+        "trackingNumber",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Item baris produk di dalam subkoleksi pesanan.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "ID dokumen pesanan induk."
+        },
+        "productId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "ID produk yang dibeli."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama produk saat pembelian."
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Varian produk yang dipilih."
+        },
+        "unitPrice": {
+          "type": "integer",
+          "description": "Harga satuan saat transaksi."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Jumlah unit item (1-99)."
+        },
+        "lineTotal": {
+          "type": "integer",
+          "description": "Total harga baris (unitPrice * quantity)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan baris item."
+        }
+      },
+      "required": ["orderId", "productId", "productName", "variant", "unitPrice", "quantity", "lineTotal", "createdAt"]
+    },
+    "ShopConfig": {
+      "title": "ShopConfig",
+      "description": "Pengaturan publik toko utama JOEMBE seperti nama, ambang gratis ongkir, dan info transfer.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Nama toko."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Slogan singkat toko."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "pattern": "^[0-9+\\-\\s]{8,20}$",
+          "maxLength": 20,
+          "description": "Nomor WhatsApp resmi toko."
+        },
+        "bankAccountInfo": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Informasi rekening transfer manual."
+        },
+        "freeShippingThreshold": {
+          "type": "integer",
+          "description": "Ambang belanja gratis ongkir dalam Rupiah."
+        },
+        "defaultShippingFee": {
+          "type": "integer",
+          "description": "Tarif ongkos kirim standar dalam Rupiah."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan pengaturan."
+        }
+      },
+      "required": ["storeName", "tagline", "whatsappNumber", "bankAccountInfo", "freeShippingThreshold", "defaultShippingFee", "updatedAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Profil alamat pengiriman pribadi pengguna (terisolasi dari publik).",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nama lengkap pembeli."
+        },
+        "phone": {
+          "type": "string",
+          "pattern": "^[0-9+\\-\\s]{8,20}$",
+          "maxLength": 20,
+          "description": "Nomor telepon atau WhatsApp."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Alamat pengiriman tersimpan."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Kota atau kabupaten."
+        },
+        "postalCode": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$",
+          "maxLength": 5,
+          "description": "Kode pos 5 digit."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir."
+        }
+      },
+      "required": ["fullName", "phone", "address", "city", "postalCode", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Daftar penanda UID admin platform (read-only dari client).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Email admin terverifikasi."
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pemberian hak akses."
+        }
+      },
+      "required": ["email", "grantedAt"]
+    },
+    "ProductImage": {
+      "title": "ProductImage",
+      "description": "Foto produk terkompresi (data URL JPEG/WebP/PNG <= 150 KB) yang dipisahkan dari dokumen produk agar katalog tetap ringan.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "ID dokumen produk pemilik foto."
+        },
+        "storeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "ID akun toko pemilik foto produk."
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID pemilik foto produk (immutable)."
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 150000,
+          "description": "Data URL gambar base64 hasil kompresi (JPEG/WebP/PNG)."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/webp", "image/png"],
+          "description": "Tipe MIME gambar terkompresi."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Lebar gambar terkompresi dalam piksel (1-1200)."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Tinggi gambar terkompresi dalam piksel (1-1200)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Menyesuaikan visibilitas produk induk di etalase publik."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan foto dari server."
+        }
+      },
+      "required": ["productId", "dataUrl", "mimeType", "width", "height", "active", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/Store" },
+      "description": "Profil publik setiap akun toko penjual (ID dokumen = UID pemilik). Hanya pemilik atau admin yang dapat mengubah."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Katalog produk seluruh toko yang dapat dibaca publik dan hanya dikelola oleh pemilik toko masing-masing atau admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Pesanan pelanggan per toko dengan isolasi PII (hanya pembeli, penjual tujuan, dan admin)."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Subkoleksi item baris pada setiap pesanan dengan Master Gate ke dokumen pesanan induk."
+    },
+    "/shopConfig/{configId}": {
+      "schema": { "$ref": "#/entities/ShopConfig" },
+      "description": "Pengaturan toko utama JOEMBE (hanya ID 'public' yang dipakai), diubah oleh admin."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Data pengiriman pribadi pembeli yang terisolasi per UID."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Penanda hak admin server-managed (read-only untuk pemilik UID)."
+    },
+    "/productImages/{productId}": {
+      "schema": { "$ref": "#/entities/ProductImage" },
+      "description": "Foto produk hasil kompresi impor JSON yang dapat dibaca publik untuk produk aktif dan hanya dikelola pemilik toko atau admin."
+    }
+  }
+}
